@@ -122,8 +122,7 @@ void *arena_push(Arena *arena, size_t size, bool zero_initialize) {
 
         void *current_commit = (unsigned char *)arena + arena->commit_position;
 
-        size_t commit_amount =
-            new_commit_position - arena->commit_position;
+        size_t commit_amount = new_commit_position - arena->commit_position;
 
         if (!platform_memory_commit(current_commit, commit_amount)) {
             return NULL;
