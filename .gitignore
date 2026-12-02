@@ -1,2 +1,23 @@
+# Build artifacts
 *.exe
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+*.out
 
+# Build directories
+build/
+bin/
+dist/
+
+# Editor configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
