@@ -10,19 +10,14 @@
  */
 
 #include <string.h>
-#include <stdint.h>
-#include "platform.h"
+#include "virtual_memory.h"
 #include "alignment.h"
+#include "internal.h"
 #include "arena.h"
-
-#define MIN(a, b) (((a) < (b)) ? (a) : (b))
-#define ADD_OVERFLOWS(a, b) ((a) > SIZE_MAX - (b))
 
 /* Initial allocation position, immediately after the metadata. */
 #define ARENA_BASE_POS (sizeof(Arena))
 
-/* Default alignment for fundamental C types. */
-#define ARENA_ALIGN (_Alignof(max_align_t))
 
 /*
  * Arena memory layout:
@@ -31,44 +26,19 @@
  *
  * The following invariant must hold throughout its lifetime:
  *
- * ARENA_BASE_POS <= position <= commit_position <= reserve_size
+ * ARENA_BASE_POS <= position <= vm.commit_position <= vm.reserve_size
  */
 struct Arena {
-    size_t reserve_size;        /* Total reserved capacity. */
-    size_t commit_granularity;  /* Preferred commitment increment. */
-
+    VirtualMemory vm;           /* Must be the first member. */
     size_t position;            /* Current allocation position. */
-    size_t commit_position;     /* End of committed memory. */
 };
 
 Arena *arena_create(size_t reserve_size, size_t commit_granularity) {
-    size_t page_size = platform_get_page_size();
-
-    /* Round both capacities to platform page boundaries. */
-    if (align_up(&reserve_size, page_size) == false || align_up(&commit_granularity, page_size) == false) {
-        return NULL;
-    }
-
-    /* Ensure the initial commitment can contain the metadata. */
-    if (ARENA_BASE_POS > commit_granularity || commit_granularity > reserve_size) {
-        return NULL;
-    }
-
-    Arena *arena = platform_memory_reserve(reserve_size);
+    Arena *arena = vm_create(reserve_size, commit_granularity, ARENA_BASE_POS);
 
     if (arena == NULL) { return NULL; }
 
-    /* Commit the initial region before accessing its metadata. */
-    if (!platform_memory_commit(arena, commit_granularity)) {
-        platform_memory_release(arena, reserve_size);
-        return NULL;
-    }
-
-    arena->reserve_size = reserve_size;
-    arena->commit_granularity = commit_granularity;
-
     arena->position = ARENA_BASE_POS;
-    arena->commit_position = commit_granularity;
 
     return arena;
 }
@@ -76,7 +46,7 @@ Arena *arena_create(size_t reserve_size, size_t commit_granularity) {
 void arena_destroy(Arena *arena) {
     if (arena == NULL) { return; }
 
-    platform_memory_release(arena, arena->reserve_size);
+    vm_destroy(&arena->vm);
 }
 
 void *arena_push(Arena *arena, size_t size, bool zero_initialize) {
@@ -85,7 +55,7 @@ void *arena_push(Arena *arena, size_t size, bool zero_initialize) {
     size_t new_pos = arena->position;
 
     /* Determine the aligned starting position of the allocation. */
-    if (align_up(&new_pos, ARENA_ALIGN) == false) {
+    if (align_up(&new_pos, ALIGNMENT) == false) {
         return NULL;
     }
 
@@ -96,40 +66,7 @@ void *arena_push(Arena *arena, size_t size, bool zero_initialize) {
 
     new_pos += size;
 
-    if (new_pos > arena->reserve_size) { return NULL; }
-
-    /* Extend committed memory when the allocation requires it. */
-    if (new_pos > arena->commit_position) {
-        size_t new_commit_position = new_pos;
-
-        if (ADD_OVERFLOWS(new_commit_position, arena->commit_granularity - 1)) {
-            return NULL;
-        }
-
-        /*
-         * Round upward to the commitment granularity.
-         * Arithmetic rounding supports granularities that are
-         * not necessarily powers of two.
-         */
-        new_commit_position += arena->commit_granularity - 1;
-        new_commit_position -= new_commit_position % arena->commit_granularity;
-
-        /*
-         * The final commitment increment may be smaller than
-         * the preferred granularity.
-         */
-        new_commit_position = MIN(new_commit_position, arena->reserve_size);
-
-        void *current_commit = (unsigned char *)arena + arena->commit_position;
-
-        size_t commit_amount = new_commit_position - arena->commit_position;
-
-        if (!platform_memory_commit(current_commit, commit_amount)) {
-            return NULL;
-        }
-
-        arena->commit_position = new_commit_position;
-    }
+    if (!vm_ensure_committed(&arena->vm, new_pos)) { return NULL; }
 
     /* Update the allocation position only after successful commitment. */
     arena->position = new_pos;

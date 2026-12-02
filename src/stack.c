@@ -9,17 +9,12 @@
  * the need for external metadata allocations.
  */
 
-#include <stdint.h>
-#include <stdbool.h>
-#include "platform.h"
+#include "virtual_memory.h"
+#include "internal.h"
 #include "alignment.h"
 #include "stack.h"
 
 #define STACK_BASE_POS (sizeof(Stack))
-#define STACK_ALIGN (_Alignof(max_align_t))
-
-#define ADD_OVERFLOWS(a, b) ((a) > SIZE_MAX - (b))
-#define MIN(a, b) (((a) < (b)) ? (a) : (b))
 
 /*
  * Per-allocation metadata.
@@ -44,7 +39,7 @@ typedef struct {
  *
  * Invariants:
  *
- * STACK_BASE_POS <= position <= commit_position <= reserve_size
+ * STACK_BASE_POS <= position <= vm.commit_position <= vm.reserve_size
  *
  * top_position == 0 indicates an empty stack.
  * Otherwise, top_position identifies the latest allocation header.
@@ -52,43 +47,19 @@ typedef struct {
  * All positions are byte offsets from the reservation base.
  */
 struct Stack {
-    size_t reserve_size;        /* Total reserved capacity. */
-    size_t commit_granularity;  /* Preferred commitment increment. */
+    VirtualMemory vm;           // Must be the first member.
 
-    size_t position;            /* End of allocated memory. */
-    size_t commit_position;     /* End of committed memory. */
-    size_t top_position;        /* Latest allocation header offset. */
+    size_t position;            // End of allocated memory.
+    size_t top_position;        // Latest allocation header offset.
 };
 
 Stack *stack_create(size_t reserve_size, size_t commit_granularity) {
-    size_t page_size = platform_get_page_size();
-
-    /* Round both capacities to platform page boundaries. */
-    if (align_up(&reserve_size, page_size) == false || align_up(&commit_granularity, page_size) == false) {
-        return NULL;
-    }
-
-    /* Ensure the initial commitment can contain the metadata. */
-    if (STACK_BASE_POS > commit_granularity || commit_granularity > reserve_size) {
-        return NULL;
-    }
-
-    Stack *stack = platform_memory_reserve(reserve_size);
+    Stack *stack = vm_create(reserve_size, commit_granularity, STACK_BASE_POS);
 
     if (stack == NULL) { return NULL; }
 
-    /* Commit the initial region before accessing its metadata. */
-    if (!platform_memory_commit(stack, commit_granularity)) {
-        platform_memory_release(stack, reserve_size);
-        return NULL;
-    }
-
-    stack->reserve_size = reserve_size;
-    stack->commit_granularity = commit_granularity;
-
     stack->position = STACK_BASE_POS;
     stack->top_position = 0;
-    stack->commit_position = commit_granularity;
 
     return stack;
 }
@@ -107,7 +78,7 @@ void *stack_push(Stack *stack, size_t size) {
      * Align the payload rather than the header.
      * This places all alignment padding before the header.
      */
-    if (align_up(&payload_pos, STACK_ALIGN) == false) {
+    if (align_up(&payload_pos, ALIGNMENT) == false) {
         return NULL;
     }
 
@@ -119,41 +90,7 @@ void *stack_push(Stack *stack, size_t size) {
 
     size_t new_pos = payload_pos + size;
 
-    if (new_pos > stack->reserve_size) { return NULL; }
-
-    /* Extend committed memory when the allocation requires it. */
-    if (new_pos > stack->commit_position) {
-        size_t new_commit_position = new_pos;
-
-        if (ADD_OVERFLOWS(new_commit_position, stack->commit_granularity - 1)) {
-            return NULL;
-        }
-
-        /*
-         * Round upward to the commitment granularity.
-         * Arithmetic rounding supports granularities that are
-         * not necessarily powers of two.
-         */
-        new_commit_position += stack->commit_granularity - 1;
-        new_commit_position -= new_commit_position % stack->commit_granularity;
-
-        /*
-         * The final commitment increment may be smaller than
-         * the preferred granularity.
-         */
-        new_commit_position = MIN(new_commit_position, stack->reserve_size);
-
-        void *current_commit = (unsigned char *)stack + stack->commit_position;
-
-        size_t commit_amount = new_commit_position - stack->commit_position;
-
-        if (!platform_memory_commit(current_commit, commit_amount)) {
-            return NULL;
-        }
-
-        stack->commit_position = new_commit_position;
-    }
-
+    if (!vm_ensure_committed(&stack->vm, new_pos)) { return NULL; }
     /* Preserve the previous state inside the allocation header. */
     Header *header = (Header *)((unsigned char *)stack + header_pos);
 
@@ -184,7 +121,7 @@ void stack_pop(Stack *stack) {
 void stack_destroy(Stack *stack) {
     if (stack == NULL) { return; }
 
-    platform_memory_release(stack, stack->reserve_size);
+    vm_destroy(&stack->vm);
 }
 
 void stack_clear(Stack *stack) {
