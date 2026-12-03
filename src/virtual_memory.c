@@ -31,18 +31,15 @@ void *vm_create(size_t reserve_size, size_t commit_granularity, size_t metadata_
         return NULL;
     }
 
-    void *reservation = platform_memory_reserve(reserve_size);
+    VirtualMemory *vm  = platform_memory_reserve(reserve_size);
 
-    if (reservation == NULL) { return NULL; }
+    if (vm == NULL) { return NULL; }
 
     // Commit the initial region containing the allocator metadata.
-    if (!platform_memory_commit(reservation, commit_granularity)) {
-        platform_memory_release(reservation, reserve_size);
+    if (!platform_memory_commit(vm, commit_granularity)) {
+        platform_memory_release(vm, reserve_size);
         return NULL;
     }
-
-    // Initialize the shared metadata at the reservation base.
-    VirtualMemory *vm = reservation;
 
     vm->reserve_size = reserve_size;
     vm->commit_granularity = commit_granularity;

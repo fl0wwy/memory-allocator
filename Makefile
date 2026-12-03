@@ -4,6 +4,7 @@ AR = ar
 CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -O2
 CPPFLAGS = -Iinclude
 ARFLAGS = rcs
+SANITIZER_FLAGS = -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer
 
 SRC_DIR = src
 INC_DIR = include
@@ -29,7 +30,7 @@ DEPS = $(OBJECTS:.o=.d)
 TEST_SOURCES = $(wildcard $(TEST_DIR)/test_*.c)
 TEST_TARGETS = $(patsubst $(TEST_DIR)/%.c,$(BUILD_DIR)/%$(EXE_EXT),$(TEST_SOURCES))
 
-.PHONY: all test clean
+.PHONY: all test sanitize clean
 
 # Build the static library
 all: $(TARGET)
@@ -51,6 +52,10 @@ test: $(TEST_TARGETS)
 		echo "Running $$test"; \
 		./$$test; \
 	done
+
+# Run all tests with sanitizers enabled
+sanitize:
+	$(MAKE) test BUILD_DIR=build/sanitize CFLAGS="$(filter-out -O2,$(CFLAGS)) $(SANITIZER_FLAGS)"
 
 # Create build directory
 $(BUILD_DIR):

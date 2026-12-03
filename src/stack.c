@@ -91,6 +91,7 @@ void *stack_push(Stack *stack, size_t size) {
     size_t new_pos = payload_pos + size;
 
     if (!vm_ensure_committed(&stack->vm, new_pos)) { return NULL; }
+    
     /* Preserve the previous state inside the allocation header. */
     Header *header = (Header *)((unsigned char *)stack + header_pos);
 
