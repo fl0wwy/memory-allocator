@@ -2,7 +2,7 @@ CC = gcc
 AR = ar
 
 CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -O2
-CPPFLAGS = -Iinclude
+CPPFLAGS = -Iinclude -Isrc
 ARFLAGS = rcs
 SANITIZER_FLAGS = -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer
 
