@@ -10,9 +10,32 @@
 
 #include "alignment.h"
 #include <stdint.h>
+#include <limits.h>
 
 bool is_power_of_two(size_t num) {
     return (num != 0) && (num & (num - 1)) == 0;
+}
+
+size_t next_power_of_two(size_t num) {
+    const size_t max_pow2 = (SIZE_MAX >> 1) + 1;
+
+    if (num <= 1) return 1;
+    if (num > max_pow2) return 0; // Overflow guard
+
+    num--;
+    for (size_t shift = 1; shift < sizeof(size_t) * CHAR_BIT; shift <<= 1) {
+        num |= num >> shift;
+    }
+    return num + 1;
+}
+
+size_t prev_power_of_two(size_t num) {
+    if (num == 0) return 0;
+
+    for (size_t shift = 1; shift < sizeof(size_t) * CHAR_BIT; shift <<= 1) {
+        num |= num >> shift;
+    }
+    return num - (num >> 1);
 }
 
 bool is_aligned(size_t address, size_t bytes) {

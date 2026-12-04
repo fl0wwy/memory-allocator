@@ -19,11 +19,42 @@
  */
 
 /*
+ * Returns the base-2 logarithm of a nonzero power of two.
+ *
+ * The argument must be an unsigned integer of a supported type
+ * and must be a nonzero power of two.
+ *
+ * Uses GCC/Clang trailing-zero intrinsics.
+ */
+ #define LOG2_POW2(n) _Generic((n), \
+    unsigned int:       __builtin_ctz(n), \
+    unsigned long:      __builtin_ctzl(n), \
+    unsigned long long: __builtin_ctzll(n) \
+)
+
+/*
  * Determines whether num is a nonzero power of two.
  *
  * Returns true if num is a power of two, false otherwise.
  */
 bool is_power_of_two(size_t num);
+
+/*
+ * Rounds num up to the nearest power of two.
+ *
+ * Returns 1 if num is zero.
+ * Returns zero if the result would exceed SIZE_MAX.
+ * Already valid powers of two remain unchanged.
+ */
+size_t next_power_of_two(size_t num);
+
+/*
+ * Rounds num down to the nearest power of two.
+ *
+ * Returns zero if num is zero.
+ * Already valid powers of two remain unchanged.
+ */
+size_t prev_power_of_two(size_t num);
 
 /*
  * Determines whether address is aligned to bytes.
