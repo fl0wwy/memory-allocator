@@ -9,6 +9,7 @@ SANITIZER_FLAGS = -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer
 SRC_DIR = src
 INC_DIR = include
 TEST_DIR = tests
+BENCH_DIR = benchmarks
 BUILD_DIR = build
 
 TARGET = $(BUILD_DIR)/libmemalloc.a
@@ -42,9 +43,17 @@ $(TARGET): $(OBJECTS)
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
 
-# Compile test executables
+# Compile allocator test executables
 $(BUILD_DIR)/test_%$(EXE_EXT): $(TEST_DIR)/test_%.c $(TARGET)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $< $(TARGET) -o $@
+
+# Compile benchmark timing tests
+$(BUILD_DIR)/test_benchmark$(EXE_EXT): $(TEST_DIR)/test_benchmark.c $(BENCH_DIR)/benchmark.c $(BENCH_DIR)/benchmark.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -I$(BENCH_DIR) $(filter %.c,$^) -o $@
+
+# Compile statistics tests
+$(BUILD_DIR)/test_statistics$(EXE_EXT): $(TEST_DIR)/test_statistics.c $(BENCH_DIR)/statistics.c $(BENCH_DIR)/statistics.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -I$(BENCH_DIR) $(filter %.c,$^) -o $@ -lm
 
 # Run all tests
 test: $(TEST_TARGETS)
