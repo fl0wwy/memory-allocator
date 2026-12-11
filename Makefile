@@ -55,6 +55,13 @@ $(BUILD_DIR)/test_benchmark$(EXE_EXT): $(TEST_DIR)/test_benchmark.c $(BENCH_DIR)
 $(BUILD_DIR)/test_statistics$(EXE_EXT): $(TEST_DIR)/test_statistics.c $(BENCH_DIR)/statistics.c $(BENCH_DIR)/statistics.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -I$(BENCH_DIR) $(filter %.c,$^) -o $@ -lm
 
+# Compile benchmark runner tests
+$(BUILD_DIR)/test_runner$(EXE_EXT): $(TEST_DIR)/test_runner.c \
+	$(BENCH_DIR)/runner.c $(BENCH_DIR)/runner.h \
+	$(BENCH_DIR)/benchmark.c $(BENCH_DIR)/benchmark.h \
+	$(BENCH_DIR)/statistics.c $(BENCH_DIR)/statistics.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -I$(BENCH_DIR) $(filter %.c,$^) -o $@ -lm
+
 # Run all tests
 test: $(TEST_TARGETS)
 	@set -e; for test in $(TEST_TARGETS); do \
