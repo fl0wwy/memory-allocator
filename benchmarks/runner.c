@@ -42,7 +42,9 @@ static bool execution_sequence(const Benchmark *benchmark, double *result) {
     }
 
     // Execute either an unmeasured warm-up or a measured workload.
-    if (result == NULL) { benchmark->func(benchmark->context); }
+    if (result == NULL) {
+        if (!benchmark->func(benchmark->context)) { success = false; }
+    }
     else {
         *result = measure_ns(benchmark->func, benchmark->context);
 

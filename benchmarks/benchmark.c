@@ -37,7 +37,7 @@ double measure_ns(BenchmarkFunc func, void *context) {
     // Measure the elapsed counter ticks around the workload.
     LARGE_INTEGER start, end;
     QueryPerformanceCounter(&start);
-    func(context);
+    if (!func(context)) { return -1.0; }
     QueryPerformanceCounter(&end);
 
     // Convert elapsed counter ticks to nanoseconds.
@@ -65,7 +65,7 @@ double measure_ns(BenchmarkFunc func, void *context) {
         return -1.0;
     }
 
-    func(context);
+    if (!func(context)) { return -1.0; }
 
     if (clock_gettime(CLOCK_MONOTONIC, &end) != 0) {
         return -1.0;

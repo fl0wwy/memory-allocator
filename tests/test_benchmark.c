@@ -1,6 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stddef.h>
+#include <stdbool.h>
 #include <math.h>
 #include "benchmark.h"
 
@@ -11,16 +12,27 @@
 #include <errno.h>
 #endif
 
-static void empty_callback(void *context) {
+static bool empty_callback(void *context) {
     (void)context;
+
+    return true;
 }
 
-static void increment_callback(void *context) {
+static bool increment_callback(void *context) {
     size_t *counter = context;
     (*counter)++;
+
+    return true;
 }
 
-static void sleep_callback(void *context) {
+static bool failure_callback(void *context) {
+    size_t *counter = context;
+    (*counter)++;
+
+    return false;
+}
+
+static bool sleep_callback(void *context) {
     unsigned int milliseconds = *(unsigned int *)context;
 
 #if defined(_WIN32)
@@ -35,6 +47,8 @@ static void sleep_callback(void *context) {
         assert(errno == EINTR);
     }
 #endif
+
+    return true;
 }
 
 static void test_null_callback(void) {
@@ -54,6 +68,15 @@ static void test_context_forwarding(void) {
     double elapsed = measure_ns(increment_callback, &counter);
 
     assert(elapsed >= 0.0);
+    assert(counter == 1);
+}
+
+static void test_callback_failure(void) {
+    size_t counter = 0;
+
+    double elapsed = measure_ns(failure_callback, &counter);
+
+    assert(elapsed == -1.0);
     assert(counter == 1);
 }
 
@@ -96,11 +119,12 @@ int main(void) {
     test_null_callback();
     test_empty_callback();
     test_context_forwarding();
+    test_callback_failure();
     test_repeated_measurements();
     test_nanosecond_units();
     test_second_boundary();
 
-    printf("All 6 benchmark timing tests passed.\n");
+    printf("All 7 benchmark timing tests passed.\n");
 
     return 0;
 }

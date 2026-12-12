@@ -1,14 +1,18 @@
 #ifndef BENCHMARK_H
 #define BENCHMARK_H
 
+#include <stdbool.h>
+
 /*
  * Callback representing a benchmark workload.
  *
  * The context pointer provides access to workload-specific state,
  * configuration and data without requiring the timing infrastructure
  * to know their underlying types.
+ *
+ * true indicates success, false indicates faliure.
  */
-typedef void (*BenchmarkFunc)(void *context);
+typedef bool (*BenchmarkFunc)(void *context);
 
 /*
  * Measures the elapsed execution time of a benchmark callback.
@@ -20,8 +24,8 @@ typedef void (*BenchmarkFunc)(void *context);
  * The context pointer may be NULL if the callback supports it.
  * The callback must not be NULL.
  *
- * Returns -1.0 if the callback is NULL or a detected timing
- * operation fails.
+ * Returns -1.0 if the callback is NULL, workload execution
+ * fails or a detected timing operation fails.
  *
  * Intended for single-threaded benchmarking.
  */

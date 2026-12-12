@@ -14,6 +14,7 @@ typedef struct {
     size_t cleanup_count;
 
     size_t fail_at;
+    size_t execution_fail_at;
 
     int phase;
     bool check_order;
@@ -39,7 +40,7 @@ static bool prepare(void *context) {
     return true;
 }
 
-static void execute(void *context) {
+static bool execute(void *context) {
     TestContext *ctx = context;
 
     if (ctx->check_order) {
@@ -56,6 +57,8 @@ static void execute(void *context) {
     for (size_t i = 0; i < WORKLOAD_OPERATIONS; i++) {
         ctx->accumulator += i;
     }
+
+    return ctx->execution_fail_at == 0 || ctx->execution_count != ctx->execution_fail_at;
 }
 
 static void cleanup(void *context) {
@@ -69,7 +72,7 @@ static void cleanup(void *context) {
     ctx->phase = 0;
 }
 
-static void execute_without_context(void *context) {
+static bool execute_without_context(void *context) {
     assert(context == NULL);
 
     volatile size_t accumulator = 0;
@@ -77,6 +80,8 @@ static void execute_without_context(void *context) {
     for (size_t i = 0; i < WORKLOAD_OPERATIONS; i++) {
         accumulator += i;
     }
+
+    return true;
 }
 
 /*
@@ -598,6 +603,70 @@ static void test_result_preservation_after_success(void) {
     assert(result.ops_per_sec == previous.ops_per_sec);
 }
 
+/*
+ * Verify that execution failure aborts the runner, cleans up the
+ * failed workload and preserves the caller's result.
+ */
+static void assert_execution_failure(size_t warmups, size_t fail_at) {
+    TestContext context = {0};
+    Benchmark benchmark = create_benchmark(&context);
+    BenchmarkResult result = create_sentinel();
+
+    benchmark.warmup_count = warmups;
+    context.execution_fail_at = fail_at;
+    context.check_order = true;
+
+    assert(!runner(&benchmark, &result));
+
+    assert(context.prepare_count == fail_at);
+    assert(context.execution_count == fail_at);
+    assert(context.cleanup_count == fail_at);
+    assert(context.phase == 0);
+    assert_unchanged(&result);
+}
+
+static void test_first_warmup_execution_failure(void) {
+    assert_execution_failure(3, 1);
+}
+
+static void test_mid_warmup_execution_failure(void) {
+    assert_execution_failure(3, 2);
+}
+
+static void test_first_measured_execution_failure(void) {
+    assert_execution_failure(2, 3);
+}
+
+static void test_mid_measured_execution_failure(void) {
+    assert_execution_failure(2, 5);
+}
+
+static void test_execution_failure_without_warmups(void) {
+    assert_execution_failure(0, 1);
+}
+
+static void test_recovery_after_execution_failure(void) {
+    TestContext context = {0};
+    Benchmark benchmark = create_benchmark(&context);
+    BenchmarkResult result = create_sentinel();
+
+    context.execution_fail_at = 3;
+    context.check_order = true;
+
+    assert(!runner(&benchmark, &result));
+    assert_unchanged(&result);
+
+    context.execution_fail_at = 0;
+
+    assert(runner(&benchmark, &result));
+    assert_valid_result(&result, benchmark.operations_per_measurement);
+
+    assert(context.prepare_count == 10);
+    assert(context.execution_count == 10);
+    assert(context.cleanup_count == 10);
+    assert(context.phase == 0);
+}
+
 #define RUN_TEST(test) do { \
     test(); \
     printf("[PASS] %s\n", #test); \
@@ -635,6 +704,18 @@ int main(void) {
     RUN_TEST(test_repeated_execution);
     RUN_TEST(test_recovery_after_failure);
     RUN_TEST(test_result_preservation_after_success);
+
+    RUN_TEST(test_first_warmup_execution_failure);
+
+    RUN_TEST(test_mid_warmup_execution_failure);
+
+    RUN_TEST(test_first_measured_execution_failure);
+
+    RUN_TEST(test_mid_measured_execution_failure);
+
+    RUN_TEST(test_execution_failure_without_warmups);
+
+    RUN_TEST(test_recovery_after_execution_failure);
 
     printf("\nAll %zu runner tests passed.\n", passed);
 

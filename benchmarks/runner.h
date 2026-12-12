@@ -6,15 +6,15 @@
 #include "benchmark.h"
 
 /*
- * Callback responsible for preparing the benchmark workload.
+ * Callback responsible for restoring or releasing workload state
+ * after execution.
  *
- * Returns true if preparation succeeds or false if execution
- * cannot proceed.
+ * Invoked following successful preparation, even if workload
+ * execution or timing subsequently fails.
  *
- * On failure, the callback is responsible for releasing any
- * resources acquired during partial preparation.
+ * Must support cleanup of partially executed workloads.
  */
-typedef bool (*BenchmarkPrepareFunc)(void *context);
+typedef void (*BenchmarkCleanup)(void *context);
 
 /*
  * Configuration describing a benchmark workload and its
@@ -25,13 +25,13 @@ typedef bool (*BenchmarkPrepareFunc)(void *context);
  */
 typedef struct {
     // Optional callback executed before each workload invocation.
-    BenchmarkPrepareFunc prepare;
+    BenchmarkFunc prepare;
 
     // Required callback representing the measured workload.
     BenchmarkFunc func;
 
     // Optional callback executed after each workload invocation.
-    BenchmarkFunc cleanup;
+    BenchmarkCleanup cleanup;
 
     // Shared workload-specific state passed to all callbacks.
     void *context;
