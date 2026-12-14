@@ -21,7 +21,7 @@ static void check_config(CLIConfig actual, CLIConfig expected) {
 }
 
 /* Copy literals into writable storage because CLI normalizes argv in place. */
-static EXIT_CODE parse(CLIConfig *config, size_t count, const char *const args[]) {
+static CLI_CODE parse(CLIConfig *config, size_t count, const char *const args[]) {
     char storage[32][256];
     char *argv[33];
     assert(count < 32);
@@ -33,7 +33,7 @@ static EXIT_CODE parse(CLIConfig *config, size_t count, const char *const args[]
         argv[i + 1] = storage[i + 1];
     }
     argv[count + 1] = NULL;
-    return CLI((int)count + 1, argv, config);
+    return cli((int)count + 1, argv, config);
 }
 
 #define PARSE(config, ...) parse((config), sizeof((const char *[]){__VA_ARGS__}) / sizeof(char *), (const char *[]){__VA_ARGS__})
@@ -47,10 +47,10 @@ static void test_inputs(void) {
     CLIConfig config = defaults();
     char name[] = "benchmark";
     char *argv[] = {name, NULL};
-    assert(CLI(0, argv, &config) == FAILURE);
-    assert(CLI(-1, argv, &config) == FAILURE);
-    assert(CLI(1, NULL, &config) == FAILURE);
-    assert(CLI(1, argv, NULL) == FAILURE);
+    assert(cli(0, argv, &config) == FAILURE);
+    assert(cli(-1, argv, &config) == FAILURE);
+    assert(cli(1, NULL, &config) == FAILURE);
+    assert(cli(1, argv, NULL) == FAILURE);
     check_config(config, defaults());
     passed("invalid API inputs");
     assert(parse(&config, 0, NULL) == CONFIG_SUCCESS);
@@ -171,7 +171,7 @@ static void test_behavior(void) {
     char option[] = "--ALLOCATOR";
     char value[] = "ARENA";
     char *argv[] = {name, option, value, NULL};
-    assert(CLI(3, argv, &config) == CONFIG_SUCCESS);
+    assert(cli(3, argv, &config) == CONFIG_SUCCESS);
     assert(strcmp(option, "--allocator") == 0);
     assert(strcmp(value, "arena") == 0);
     assert(config.allocator == ALLOC_ARENA);

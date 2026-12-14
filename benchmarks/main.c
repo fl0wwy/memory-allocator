@@ -16,7 +16,7 @@ int main(int argc, char *argv[]) {
         .allocator = ALLOC_ALL
     };
 
-    EXIT_CODE cli_code = CLI(argc, argv, &config);
+    CLI_CODE cli_code = cli(argc, argv, &config);
 
     if (cli_code == HELP_SUCCESS) {
         return EXIT_SUCCESS;

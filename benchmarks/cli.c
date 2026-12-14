@@ -128,7 +128,7 @@ static void to_lowercase(char *str) {
  * Terminates immediately upon encountering invalid input
  * or a standalone help command.
  */
-EXIT_CODE CLI(int argc, char *argv[], CLIConfig *config) {
+CLI_CODE cli(int argc, char *argv[], CLIConfig *config) {
     if (argc <= 0 || argv == NULL || config == NULL) {
         fprintf(stderr, "Invalid function parameters\n");
         return FAILURE;

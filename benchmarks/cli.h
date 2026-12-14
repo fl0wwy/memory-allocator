@@ -20,7 +20,7 @@ typedef enum {
     CONFIG_SUCCESS,
     HELP_SUCCESS,
     FAILURE
-} EXIT_CODE;
+} CLI_CODE;
 
 typedef enum {
     ALLOC_ARENA,
@@ -106,6 +106,6 @@ typedef struct {
  * Does not initialize defaults, execute benchmarks or validate
  * relationships between individual configuration parameters.
  */
-EXIT_CODE CLI(int argc, char *argv[], CLIConfig *config);
+CLI_CODE cli(int argc, char *argv[], CLIConfig *config);
 
 #endif
