@@ -128,6 +128,10 @@ $(BUILD_DIR)/test_runner$(EXE_EXT): $(TEST_DIR)/test_runner.c \
 	$(BENCH_DIR)/statistics.c $(BENCH_DIR)/statistics.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -I$(BENCH_DIR) $(filter %.c,$^) -o $@ $(LDLIBS)
 
+# Benchmark CLI test
+$(BUILD_DIR)/test_cli$(EXE_EXT): $(TEST_DIR)/test_cli.c $(BENCH_DIR)/cli.c $(BENCH_DIR)/cli.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -I$(BENCH_DIR) $(filter %.c,$^) -o $@
+
 
 # ==============================================================================
 # Benchmark build rules
