@@ -33,6 +33,11 @@ typedef struct {
     size_t operations;
 } Experiment;
 
+typedef struct {
+    size_t warmups;
+    size_t measurements;
+} ExperimentSettings;
+
 /*
  * Executes a collection of experiments sequentially using
  * a shared workload context.
@@ -59,6 +64,6 @@ typedef struct {
  * Ownership of the experiment array and context remains with
  * the caller.
  */
-bool run_experiments(const Experiment *experiments, size_t count, void *context);
+bool run_experiments(const Experiment *experiments, size_t count, void *context, size_t warmups, size_t measurements);
 
 #endif

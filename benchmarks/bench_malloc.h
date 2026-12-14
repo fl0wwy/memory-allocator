@@ -46,6 +46,6 @@
  *
  * Intended for single-threaded benchmarking.
  */
-bool bench_malloc(size_t bytes, size_t operations_count);
+bool bench_malloc(size_t bytes, size_t operations_count, size_t warmups, size_t measurements);
 
 #endif

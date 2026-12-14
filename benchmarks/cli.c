@@ -38,7 +38,6 @@ typedef enum {
     CMD_COMMIT,
     CMD_WARMUPS,
     CMD_MEASUREMENTS,
-    CMD_FORMAT,
     CMD_HELP,
     CMD_COUNT_TOTAL
 } Command;
@@ -55,7 +54,6 @@ static const char *const commands[CMD_COUNT_TOTAL] = {
     [CMD_COMMIT] = "commit",
     [CMD_WARMUPS] = "warmups",
     [CMD_MEASUREMENTS] = "measurements",
-    [CMD_FORMAT] = "format",
     [CMD_HELP] = "help"
 };
 
@@ -71,15 +69,6 @@ static const char *const allocators[ALLOCATOR_COUNT] = {
     [ALLOC_FREELIST] = "freelist",
     [ALLOC_MALLOC] = "malloc",
     [ALLOC_ALL] = "all"
-};
-
-/*
- * Maps format enumeration values to their corresponding
- * command-line argument strings.
- */
-static const char *const formats[FORMAT_COUNT] = {
-    [FORMAT_TXT] = "txt",
-    [FORMAT_CSV] = "csv"
 };
 
 // Command-line usage and supported configuration options.
@@ -101,7 +90,6 @@ static const char *const HELP =
     "  --commit <size>         Memory commitment granularity in bytes.\n"
     "  --warmups <number>      Number of unmeasured warm-up executions.\n"
     "  --measurements <number> Number of measured executions.\n"
-    "  --format <format>       Output format: txt or csv.\n"
     "  --help                  Display this help message.\n"
     "\n"
     "Notes:\n"
@@ -142,9 +130,12 @@ static void to_lowercase(char *str) {
  */
 EXIT_CODE CLI(int argc, char *argv[], CLIConfig *config) {
     if (argc <= 0 || argv == NULL || config == NULL) {
-        fprintf(stderr, "No arguments detected\n");
+        fprintf(stderr, "Invalid function parameters\n");
         return FAILURE;
     }
+
+    // No arguments - proceed with preconfigured *config settings
+    if (argc == 1) { return CONFIG_SUCCESS; }
 
     // Skip the executable name and process supplied commands.
     for (int i = 1; i < argc; i++) {
@@ -217,19 +208,6 @@ EXIT_CODE CLI(int argc, char *argv[], CLIConfig *config) {
                 return FAILURE;
             }
         }
-        else if (command_idx == CMD_FORMAT) {
-            for (size_t j = 0; j < FORMAT_COUNT; j++) {
-                if (strcmp(argv[i], formats[j]) == 0) {
-                    val = j;
-                    break;
-                }
-            }
-
-            if (val >= FORMAT_COUNT) {
-                fprintf(stderr, "Invalid argument for command: %s\n", commands[command_idx]);
-                return FAILURE;
-            }
-        }
         else {
             errno = 0;
 
@@ -290,10 +268,6 @@ EXIT_CODE CLI(int argc, char *argv[], CLIConfig *config) {
 
         case CMD_COUNT:
             config->count = val;
-            break;
-
-        case CMD_FORMAT:
-            config->format = (Format)val;
             break;
 
         case CMD_WARMUPS:

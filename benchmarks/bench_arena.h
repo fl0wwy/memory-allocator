@@ -44,6 +44,6 @@
  *
  * Intended for single-threaded benchmarking.
  */
-bool bench_arena(size_t reserve_size, size_t commit_granularity, size_t bytes, size_t operations_count);
+bool bench_arena(size_t reserve_size, size_t commit_granularity, size_t bytes, size_t operations_count, size_t warmups, size_t measurements);
 
 #endif

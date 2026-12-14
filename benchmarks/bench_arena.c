@@ -329,7 +329,7 @@ static bool arena_destroy_workload(void *context) {
  * delegating execution. Returns false on invalid configuration
  * or the first failed experiment.
  */
-bool bench_arena(size_t reserve_size, size_t commit_granularity, size_t bytes, size_t operations_count) {
+bool bench_arena(size_t reserve_size, size_t commit_granularity, size_t bytes, size_t operations_count, size_t warmups, size_t measurements) {
     ArenaBenchmarkContext context = {
         .arena = NULL,
         .reserve_size = reserve_size,
@@ -446,5 +446,5 @@ bool bench_arena(size_t reserve_size, size_t commit_granularity, size_t bytes, s
     printf("Allocation count: %zu\n\n", operations_count);
 
     // Delegate execution and statistical reporting.
-    return run_experiments(experiments, experiment_count, &context);
+    return run_experiments(experiments, experiment_count, &context, warmups, measurements);
 }

@@ -33,12 +33,6 @@ typedef enum {
     ALLOCATOR_COUNT
 } Allocator;
 
-typedef enum {
-    FORMAT_TXT,
-    FORMAT_CSV,
-    FORMAT_COUNT
-} Format;
-
 /*
  * Stores benchmark configuration parameters.
  *
@@ -78,7 +72,6 @@ typedef struct {
     size_t measurements;
 
     Allocator allocator;
-    Format format;
 } CLIConfig;
 
 /*

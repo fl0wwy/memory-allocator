@@ -7,7 +7,7 @@
 static size_t tests = 0;
 
 static CLIConfig defaults(void) {
-    return (CLIConfig){64, 100000, 1073741824, 65536, 5, 30, ALLOC_ALL, FORMAT_TXT};
+    return (CLIConfig){64, 100000, 1073741824, 65536, 5, 30, ALLOC_ALL};
 }
 
 static void check_config(CLIConfig actual, CLIConfig expected) {
@@ -18,7 +18,6 @@ static void check_config(CLIConfig actual, CLIConfig expected) {
     assert(actual.warmups == expected.warmups);
     assert(actual.measurements == expected.measurements);
     assert(actual.allocator == expected.allocator);
-    assert(actual.format == expected.format);
 }
 
 /* Copy literals into writable storage because CLI normalizes argv in place. */
@@ -74,19 +73,6 @@ static void test_allocators(void) {
         check_config(config, expected);
         passed(cases[i].name);
     }
-}
-
-static void test_formats(void) {
-    CLIConfig config = defaults();
-    CLIConfig expected = config;
-    expected.format = FORMAT_CSV;
-    assert(PARSE(&config, "--format", "csv") == CONFIG_SUCCESS);
-    check_config(config, expected);
-    passed("CSV format");
-    expected.format = FORMAT_TXT;
-    assert(PARSE(&config, "--format", "txt") == CONFIG_SUCCESS);
-    check_config(config, expected);
-    passed("TXT format");
 }
 
 static void test_numbers(void) {
@@ -159,15 +145,13 @@ static void test_behavior(void) {
     CLIConfig config = defaults();
     CLIConfig expected = config;
     expected.allocator = ALLOC_STACK;
-    expected.format = FORMAT_CSV;
     expected.bytes = 256;
-    assert(PARSE(&config, "--AlLoCaToR", "StAcK", "--FORMAT", "CSV", "--BYTES", "256") == CONFIG_SUCCESS);
+    assert(PARSE(&config, "--AlLoCaToR", "StAcK", "--BYTES", "256") == CONFIG_SUCCESS);
     check_config(config, expected);
     passed("case-insensitive commands and values");
     expected.bytes = 512;
     expected.allocator = ALLOC_MALLOC;
-    expected.format = FORMAT_TXT;
-    assert(PARSE(&config, "--bytes", "32", "--bytes", "512", "--allocator", "arena", "--allocator", "malloc", "--format", "csv", "--format", "txt") == CONFIG_SUCCESS);
+    assert(PARSE(&config, "--bytes", "32", "--bytes", "512", "--allocator", "arena", "--allocator", "malloc") == CONFIG_SUCCESS);
     check_config(config, expected);
     passed("duplicate options use last value");
     assert(PARSE(&config, "--bytes", "1024", "--count", "invalid") == FAILURE);
@@ -211,7 +195,6 @@ static void test_help(void) {
 int main(void) {
     test_inputs();
     test_allocators();
-    test_formats();
     test_numbers();
     test_commands();
     test_behavior();

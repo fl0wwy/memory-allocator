@@ -21,7 +21,7 @@
  *
  * Stops immediately if the runner reports a failure.
  */
-bool run_experiments(const Experiment *experiments, size_t count, void *context) {
+bool run_experiments(const Experiment *experiments, size_t count, void *context, size_t warmups, size_t measurements) {
     if (experiments == NULL || count == 0) { return false; }
 
     // Execute each experiment using the shared benchmark runner.
@@ -31,8 +31,8 @@ bool run_experiments(const Experiment *experiments, size_t count, void *context)
             .func = experiments[i].func,
             .cleanup = experiments[i].cleanup,
             .context = context,
-            .warmup_count = 5,
-            .measurement_count = 30,
+            .warmup_count = warmups,
+            .measurement_count = measurements,
             .operations_per_measurement = experiments[i].operations
         };
 

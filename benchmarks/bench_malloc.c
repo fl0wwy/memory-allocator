@@ -290,7 +290,7 @@ static bool malloc_prepare_warm(void *context) {
  * delegating execution. Returns false on invalid configuration
  * or the first failed experiment.
  */
-bool bench_malloc(size_t bytes, size_t operations_count) {
+bool bench_malloc(size_t bytes, size_t operations_count, size_t warmups, size_t measurements) {
     MallocBenchmarkContext context = {
         .page_size = platform_get_page_size(),
         .bytes = bytes,
@@ -365,5 +365,5 @@ bool bench_malloc(size_t bytes, size_t operations_count) {
     printf("Allocation count: %zu\n\n", operations_count);
 
     // Delegate execution and statistical reporting.
-    return run_experiments(experiments, experiment_count, &context);
+    return run_experiments(experiments, experiment_count, &context, warmups, measurements);
 }
