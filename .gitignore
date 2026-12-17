@@ -21,3 +21,14 @@ dist/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+#env
+.env
+
+# Generated benchmark results
+benchmarks/results/data/
+benchmarks/results/figures/
+
+# Python cache
+__pycache__/
+*.pyc

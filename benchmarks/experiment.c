@@ -50,6 +50,7 @@ bool run_experiments(const Experiment *experiments, size_t count, void *context,
          * and throughput.
          */
         printf("%s\n", experiments[i].name);
+        printf("  Operations: %zu\n", experiments[i].operations);
         printf("  Min:        %.2f ns\n", result.min_ns);
         printf("  Max:        %.2f ns\n", result.max_ns);
         printf("  Mean:       %.2f ns\n", result.mean_ns);
