@@ -11,7 +11,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-SAVE_DIR = Path(__file__).resolve().parent / "results" / "data"
+DATA_DIR = Path(__file__).resolve().parent / "results" / "data"
 
 # CSV schema, matching the order of parsed experiment values.
 fields = [
@@ -118,7 +118,7 @@ def main():
         print(f"Command failed with code {e.returncode}: {e.stderr}")
         return 1
 
-    SAVE_DIR.mkdir(parents=True, exist_ok=True)
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
 
     # Prompt for configuration overrides, retaining defaults on empty input.
     for key, value in parameters.items():
@@ -154,7 +154,7 @@ def main():
 
     # Export all collected experiments to a timestamped CSV file.
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    path = SAVE_DIR / f"results_{timestamp}.csv"
+    path = DATA_DIR / f"results_{timestamp}.csv"
 
     with path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
