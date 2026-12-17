@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="802.500937pt" height="310.959609pt" viewBox="0 0 802.500937 310.959609" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-17T21:38:50.353994</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 310.959609 
+L 802.500937 310.959609 
+L 802.500937 0 
+L 0 0 
+z
+" style="fill: #f8fafc"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 230.267188 227.794922 
+L 784.500937 227.794922 
+L 784.500937 50.1575 
+L 230.267188 50.1575 
+z
+" style="fill: #f8fafc"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 230.267188 227.794922 
+L 230.267188 50.1575 
+" clip-path="url(#p82bda2c0bf)" style="fill: none; stroke: #cbd5e1; stroke-opacity: 0.55; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: middle; fill: #475569" x="230.267188" y="243.392578" transform="rotate(-0 230.267188 243.392578)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 325.212497 227.794922 
+L 325.212497 50.1575 
+" clip-path="url(#p82bda2c0bf)" style="fill: none; stroke: #cbd5e1; stroke-opacity: 0.55; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: middle; fill: #475569" x="325.212497" y="243.392578" transform="rotate(-0 325.212497 243.392578)">5</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 420.157807 227.794922 
+L 420.157807 50.1575 
+" clip-path="url(#p82bda2c0bf)" style="fill: none; stroke: #cbd5e1; stroke-opacity: 0.55; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: middle; fill: #475569" x="420.157807" y="243.392578" transform="rotate(-0 420.157807 243.392578)">10</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 515.103116 227.794922 
+L 515.103116 50.1575 
+" clip-path="url(#p82bda2c0bf)" style="fill: none; stroke: #cbd5e1; stroke-opacity: 0.55; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: middle; fill: #475569" x="515.103116" y="243.392578" transform="rotate(-0 515.103116 243.392578)">15</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 610.048426 227.794922 
+L 610.048426 50.1575 
+" clip-path="url(#p82bda2c0bf)" style="fill: none; stroke: #cbd5e1; stroke-opacity: 0.55; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: middle; fill: #475569" x="610.048426" y="243.392578" transform="rotate(-0 610.048426 243.392578)">20</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 704.993735 227.794922 
+L 704.993735 50.1575 
+" clip-path="url(#p82bda2c0bf)" style="fill: none; stroke: #cbd5e1; stroke-opacity: 0.55; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: middle; fill: #475569" x="704.993735" y="243.392578" transform="rotate(-0 704.993735 243.392578)">25</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 11px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: middle; fill: #475569" x="507.384063" y="266.153203" transform="rotate(-0 507.384063 266.153203)">Nanoseconds per operation</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13"/>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: end; fill: #475569" x="222.267188" y="84.003743" transform="rotate(-0 222.267188 84.003743)">Arena · Cold sequential allocation</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_14"/>
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: end; fill: #475569" x="222.267188" y="113.389587" transform="rotate(-0 222.267188 113.389587)">Arena · Warm sequential allocation</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_15"/>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: end; fill: #475569" x="222.267188" y="142.77543" transform="rotate(-0 222.267188 142.77543)">Arena · Pretouched sequential allocation</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_16"/>
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: end; fill: #475569" x="222.267188" y="172.161273" transform="rotate(-0 222.267188 172.161273)">Malloc · Standard sequential allocation</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_17"/>
+     <g id="text_12">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: end; fill: #475569" x="222.267188" y="201.547116" transform="rotate(-0 222.267188 201.547116)">Malloc · Sequential allocation after reuse</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 230.267188 70.654126 
+L 301.855951 70.654126 
+L 301.855951 89.754924 
+L 230.267188 89.754924 
+z
+" clip-path="url(#p82bda2c0bf)" style="fill: #477b9e"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 230.267188 100.039969 
+L 294.640107 100.039969 
+L 294.640107 119.140767 
+L 230.267188 119.140767 
+z
+" clip-path="url(#p82bda2c0bf)" style="fill: #477b9e"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 230.267188 129.425812 
+L 286.28492 129.425812 
+L 286.28492 148.52661 
+L 230.267188 148.52661 
+z
+" clip-path="url(#p82bda2c0bf)" style="fill: #477b9e"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 230.267188 158.811655 
+L 712.209579 158.811655 
+L 712.209579 177.912453 
+L 230.267188 177.912453 
+z
+" clip-path="url(#p82bda2c0bf)" style="fill: #94a3b8"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 230.267188 188.197498 
+L 307.932451 188.197498 
+L 307.932451 207.298296 
+L 230.267188 207.298296 
+z
+" clip-path="url(#p82bda2c0bf)" style="fill: #94a3b8"/>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: start; fill: #334155" x="307.855951" y="82.802181" transform="rotate(-0 307.855951 82.802181)">3.77</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: start; fill: #334155" x="300.640107" y="112.188024" transform="rotate(-0 300.640107 112.188024)">3.39</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: start; fill: #334155" x="292.28492" y="141.573867" transform="rotate(-0 292.28492 141.573867)">2.95</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: start; fill: #334155" x="718.209579" y="170.95971" transform="rotate(-0 718.209579 170.95971)">25.38</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: start; fill: #334155" x="313.932451" y="200.345553" transform="rotate(-0 313.932451 200.345553)">4.09</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 600; font-size: 16px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: start; fill: #0f172a" x="230.267188" y="30.1575" transform="rotate(-0 230.267188 30.1575)">Sequential allocation performance</text>
+   </g>
+  </g>
+  <g id="text_19">
+   <text style="font-size: 9px; font-family: 'DejaVu Sans', 'Arial', 'Liberation Sans', sans-serif; text-anchor: start; fill: #64748b" x="20.220938" y="290.7975" transform="rotate(-0 20.220938 290.7975)">WSL  ·  64 B per allocation  ·  100,000 allocations  ·  30 measurements</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p82bda2c0bf">
+   <rect x="230.267188" y="50.1575" width="554.23375" height="177.637422"/>
+  </clipPath>
+ </defs>
+</svg>

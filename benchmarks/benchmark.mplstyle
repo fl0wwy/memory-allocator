@@ -1,0 +1,75 @@
+# Figure
+figure.figsize: 12, 6
+figure.dpi: 120
+figure.facecolor: f8fafc
+figure.edgecolor: f8fafc
+figure.titlesize: 17
+figure.titleweight: bold
+
+# Typography
+font.family: sans-serif
+font.sans-serif: DejaVu Sans, Arial, Liberation Sans
+font.size: 11
+text.color: 334155
+
+# Axes
+axes.facecolor: f8fafc
+axes.edgecolor: cbd5e1
+axes.labelcolor: 475569
+axes.labelsize: 11
+axes.labelpad: 12
+axes.titlesize: 16
+axes.titleweight: bold
+axes.titlecolor: 0f172a
+axes.titlelocation: left
+axes.titlepad: 20
+axes.linewidth: 0.8
+axes.axisbelow: True
+axes.spines.top: False
+axes.spines.right: False
+axes.spines.left: False
+axes.spines.bottom: False
+axes.xmargin: 0.05
+axes.ymargin: 0.15
+
+# Color palette
+axes.prop_cycle: cycler('color', ['477b9e', 'd49a55', '5a9e88', '8878b0', 'bf7373', '94a3b8'])
+
+# Grid
+axes.grid: True
+axes.grid.axis: y
+grid.color: cbd5e1
+grid.linestyle: -
+grid.linewidth: 0.7
+grid.alpha: 0.55
+
+# Ticks
+xtick.color: 475569
+ytick.color: 475569
+xtick.labelsize: 10
+ytick.labelsize: 10
+xtick.major.size: 0
+ytick.major.size: 0
+xtick.minor.size: 0
+ytick.minor.size: 0
+xtick.major.pad: 8
+ytick.major.pad: 8
+
+# Lines
+lines.linewidth: 2
+lines.markersize: 5
+
+# Legend
+legend.frameon: False
+legend.fontsize: 10
+legend.title_fontsize: 10
+legend.labelspacing: 0.8
+legend.borderaxespad: 1
+
+# Export
+savefig.dpi: 200
+savefig.facecolor: f8fafc
+savefig.edgecolor: none
+savefig.bbox: tight
+savefig.pad_inches: 0.25
+svg.fonttype: none

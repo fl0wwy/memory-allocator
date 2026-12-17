@@ -15,8 +15,29 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-FIGURES_DIR = Path(__file__).resolve().parent / "results" / "figures"
+BASE_DIR = Path(__file__).resolve().parent
+FIGURES_DIR = BASE_DIR / "results" / "figures"
 
+# Apply the shared visual style to all generated figures.
+plt.style.use(BASE_DIR / "benchmark.mplstyle")
+
+# Consistent colors for allocator comparisons and memory-state series.
+ALLOCATOR_COLORS = {
+    "arena": "#477b9e",
+    "stack": "#5a9e88",
+    "pool": "#8878b0",
+    "freelist": "#d49a55",
+    "buddy": "#bf7373",
+    "malloc": "#94a3b8"
+}
+
+STATE_COLORS = {
+    "Cold": "#477b9e",
+    "Warm": "#d49a55",
+    "Pretouched": "#5a9e88"
+}
+
+# CSV schema shared with the benchmark collection script.
 REQUIRED_COLUMNS = [
     "allocator",
     "experiment",
@@ -52,6 +73,7 @@ NUMERIC_COLUMNS = [
     "ops_per_sec"
 ]
 
+# Parameters that must remain constant within a single benchmark run.
 CONFIGURATION_COLUMNS = [
     "allocation_size",
     "allocation_count",
@@ -193,28 +215,111 @@ def load_results(path):
     return df
 
 
-def create_bar_chart(x, y, title, ylabel):
+def create_bar_chart(x, y, title, ylabel, colors=None, log=False, fmt="%.2f"):
     """
-    Create a labeled bar chart with a consistent visual style.
+    Create a horizontal bar chart with optional colors and logarithmic scaling.
 
-    Returns the Matplotlib figure without displaying or saving it.
+    Figure height scales with the number of categories. The formatter
+    controls bar labels; callable formatters require Matplotlib 3.7+.
+    Returns an unsaved Matplotlib figure.
     """
-    fig, ax = plt.subplots(figsize=(12, 6))
+    fig, ax = plt.subplots(figsize=(11, max(4, len(x) * 0.42 + 1.8)))
 
-    bars = ax.bar(x, y)
-    ax.bar_label(bars, fmt="%.2f", padding=3)
+    bars = ax.barh(x, y, color=colors, height=0.65)
 
-    ax.set_ylabel(ylabel)
+    ax.invert_yaxis()
+    ax.set_xlabel(ylabel)
     ax.set_title(title)
-    ax.grid(axis="y", alpha=0.3)
-    ax.set_axisbelow(True)
 
-    plt.setp(ax.get_xticklabels(), rotation=30, ha="right")
-    ax.margins(y=0.1)
+    ax.grid(False, axis="y")
+    ax.grid(True, axis="x")
+
+    if log:
+        ax.set_xscale("log")
+
+    ax.bar_label(bars, fmt=fmt, padding=6, fontsize=10, color="#334155")
+    ax.margins(x=0.15)
 
     fig.tight_layout()
 
     return fig
+
+def create_grouped_chart(data, title, ylabel, reference=None):
+    """
+    Plot grouped bars from a DataFrame indexed by allocator and workload.
+
+    Columns represent memory preparation states. An optional reference
+    value adds a horizontal comparison line. Returns an unsaved figure.
+    """
+    data = data.copy()
+
+    data.index = [
+        f"{allocator.capitalize()}\n{workload.capitalize()}"
+        for allocator, workload in data.index
+    ]
+
+    colors = [STATE_COLORS[state] for state in data.columns]
+
+    ax = data.plot(
+        kind="bar",
+        figsize=(max(10, len(data) * 1.6), 6),
+        color=colors,
+        width=0.75,
+        rot=0
+    )
+
+    ax.set_title(title)
+    ax.set_ylabel(ylabel)
+    ax.set_xlabel("")
+    ax.legend(title="Memory state")
+
+    for container in ax.containers:
+        ax.bar_label(container, fmt="%.2f", padding=4, fontsize=9)
+
+    if reference is not None:
+        ax.axhline(reference, linestyle="--", color="#64748b", linewidth=1.2)
+
+    ax.margins(y=0.18)
+
+    fig = ax.get_figure()
+    fig.tight_layout()
+
+    return fig
+
+def format_duration(ns):
+    """Format a duration in nanoseconds using an appropriate time unit."""
+    if ns >= 1e9:
+        return f"{ns / 1e9:.2f} s"
+    if ns >= 1e6:
+        return f"{ns / 1e6:.2f} ms"
+    if ns >= 1e3:
+        return f"{ns / 1e3:.2f} µs"
+
+    return f"{ns:.2f} ns"
+
+def add_configuration(fig, data):
+    """
+    Annotate a figure with the shared benchmark configuration.
+
+    Uses the first row of the validated single-run dataset and reserves
+    space below the axes for the configuration footer.
+    """
+    config = data.iloc[0]
+
+    subtitle = (
+        f"{config['platform']}  ·  "
+        f"{config['allocation_size']:,} B per allocation  ·  "
+        f"{config['allocation_count']:,} allocations  ·  "
+        f"{config['measurements']} measurements"
+    )
+
+    fig.text(
+        0.02, 0.01, subtitle,
+        fontsize=9,
+        color="#64748b"
+    )
+
+    fig.tight_layout(rect=(0, 0.045, 1, 1))
 
 
 def plot_allocation_latency(data):
@@ -233,10 +338,12 @@ def plot_allocation_latency(data):
     if filtered.empty:
         return None
 
-    x = filtered["allocator"] + "\n" + filtered["experiment"]
+    x = filtered["allocator"].str.capitalize() + " · " + filtered["experiment"]
     y = filtered["ns_per_op"]
 
-    return create_bar_chart(x, y, "Sequential allocation performance", "Nanoseconds per operation")
+    colors = filtered["allocator"].map(ALLOCATOR_COLORS)
+
+    return create_bar_chart(x, y, "Sequential allocation performance", "Nanoseconds per operation", colors=colors)
 
 
 def plot_memory_states(data):
@@ -261,21 +368,7 @@ def plot_memory_states(data):
 
     pivoted = pivoted.reindex(columns=["Cold", "Warm", "Pretouched"])
 
-    ax = pivoted.plot(kind="bar", figsize=(12, 6))
-
-    ax.set_title("Impact of memory preparation")
-    ax.set_ylabel("Nanoseconds per operation")
-    ax.set_xlabel("Allocator and workload")
-    ax.grid(axis="y", alpha=0.3)
-    ax.set_axisbelow(True)
-    ax.legend(title="Memory state")
-
-    plt.setp(ax.get_xticklabels(), rotation=30, ha="right")
-
-    fig = ax.get_figure()
-    fig.tight_layout()
-
-    return fig
+    return create_grouped_chart(pivoted, "Impact of memory preparation", "Nanoseconds per operation")
 
 
 def plot_speedup(data):
@@ -349,50 +442,35 @@ def plot_speedup(data):
 
     pivoted = pivoted.reindex(columns=["Cold", "Warm", "Pretouched"])
 
-    ax = pivoted.plot(kind="bar", figsize=(12, 6))
-
-    # Reference line representing equivalent malloc performance.
-    ax.axhline(1, linestyle="--", color="gray")
-
-    ax.set_title("Relative speedup against malloc")
-    ax.set_ylabel("Speedup (x)")
-    ax.set_xlabel("Allocator and workload")
-    ax.grid(axis="y", alpha=0.3)
-    ax.set_axisbelow(True)
-    ax.legend(title="Memory state")
-
-    plt.setp(ax.get_xticklabels(), rotation=30, ha="right")
-
-    fig = ax.get_figure()
-    fig.tight_layout()
-
-    return fig
+    return create_grouped_chart(pivoted, "Relative speedup against malloc", "Speedup (×)", reference=1)
 
 
 def plot_reclamation(data):
     """
-    Compare the total time required to reclaim all allocations.
+    Compare median batch durations for bulk reclamation.
 
-    Median batch duration is used instead of per-operation latency
-    because allocators may require different numbers of operations
-    to reclaim the same collection of allocations.
-
-    A logarithmic scale accommodates large performance differences.
+    Uses total duration rather than per-operation latency because
+    allocators may require different numbers of operations to reclaim
+    the same collection. Displays durations on a logarithmic axis.
     """
     filtered = data[data["experiment"].str.contains("Bulk reclamation", case=False)]
 
     if filtered.empty:
         return None
 
-    x = filtered["allocator"]
+    x = filtered["allocator"].str.capitalize()
     y = filtered["median_ns"]
 
-    fig = create_bar_chart(x, y, "Bulk reclamation performance", "Median batch duration (ns)")
+    colors = filtered["allocator"].map(ALLOCATOR_COLORS)
 
-    fig.axes[0].set_yscale("log")
-    fig.tight_layout()
-
-    return fig
+    return create_bar_chart(
+        x, y,
+        "Bulk reclamation performance",
+        "Median batch duration (ns)",
+        colors=colors,
+        log=True,
+        fmt=format_duration
+    )
 
 
 def plot_variability(data):
@@ -412,10 +490,12 @@ def plot_variability(data):
 
     filtered["cv"] = (filtered["stddev_ns"] / filtered["mean_ns"]) * 100
 
-    x = filtered["allocator"] + "\n" + filtered["experiment"]
+    x = filtered["allocator"].str.capitalize() + " · " + filtered["experiment"]
     y = filtered["cv"]
 
-    return create_bar_chart(x, y, "Benchmark variability", "Coefficient of variation (%)")
+    colors = filtered["allocator"].map(ALLOCATOR_COLORS)
+
+    return create_bar_chart(x, y, "Benchmark variability", "Coefficient of variation (%)", colors=colors)
 
 
 def main():
@@ -455,7 +535,11 @@ def main():
             print(f"Skipping {name}: No applicable experiments.")
             continue
 
-        fig.savefig(save_dir / f"{name}.png", dpi=150)
+        add_configuration(fig, data)
+
+        fig.savefig(save_dir / f"{name}.png")
+        fig.savefig(save_dir / f"{name}.svg")
+
         plt.close(fig)
 
     print(f"Figures saved to {save_dir}")

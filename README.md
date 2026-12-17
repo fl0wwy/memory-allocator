@@ -6,7 +6,7 @@ The library provides specialized allocators for different allocation sizes, life
 
 The project explores allocator design, virtual memory management, memory alignment, fragmentation, and platform-independent interfaces for low-level memory operations.
 
-**Status:** Core implementation complete. Performance evaluation and further platform verification are planned.
+**Status:** All five allocators are implemented. The benchmarking framework and automated analysis pipeline are operational, with initial arena-versus-malloc results available. Remaining allocator benchmarks, fragmentation analysis, and concurrency research are planned.
 
 ## Features
 
@@ -21,7 +21,8 @@ The project explores allocator design, virtual memory management, memory alignme
 - Allocator-independent virtual memory statistics.
 - Consistent public API accessible through a single header.
 - Comprehensive correctness tests and sanitizer verification.
-- No third-party dependencies.
+- No third-party dependencies for the C library.
+- Configurable benchmark runner, statistical analysis, CSV export, and automated visualization.
 
 ## Quick Start
 
@@ -379,20 +380,38 @@ memory-allocator/
 │   ├── stack.c
 │   ├── virtual_memory.c
 │   └── virtual_memory.h
+├── benchmarks/
+│   ├── bench_arena.c / .h
+│   ├── bench_malloc.c / .h
+│   ├── benchmark.c / .h
+│   ├── cli.c / .h
+│   ├── experiment.c / .h
+│   ├── runner.c / .h
+│   ├── statistics.c / .h
+│   ├── main.c
+│   ├── collect.py
+│   ├── analyze.py
+│   ├── benchmark.mplstyle
+│   └── results/ (generated)
 ├── tests/
 │   ├── test_alignment.c
 │   ├── test_arena.c
+│   ├── test_benchmark.c
 │   ├── test_buddy.c
+│   ├── test_cli.c
 │   ├── test_freelist.c
 │   ├── test_memalloc.c
 │   ├── test_platform.c
 │   ├── test_pool.c
 │   ├── test_power_of_two.c
+│   ├── test_runner.c
 │   ├── test_stack.c
+│   ├── test_statistics.c
 │   └── test_virtual_memory.c
 ├── .gitignore
 ├── LICENSE
 ├── Makefile
+├── requirements.txt
 └── README.md
 ```
 
@@ -465,6 +484,10 @@ Sanitizer builds are generated separately from regular builds.
 | `test_freelist` | Free-list allocator |
 | `test_buddy` | Buddy allocator |
 | `test_memalloc` | Public API and shared memory statistics |
+| `test_benchmark` | High-resolution timing and callback execution |
+| `test_statistics` | Descriptive statistics and numerical edge cases |
+| `test_runner` | Benchmark lifecycle, normalization, and failure handling |
+| `test_cli` | Command-line parsing and configuration validation |
 
 The test suite covers:
 
@@ -480,7 +503,7 @@ The test suite covers:
 - Repeated allocation and deallocation cycles.
 - Public API integration.
 
-The complete test suite has passed on Windows and Linux through WSL2. AddressSanitizer and UndefinedBehaviorSanitizer verification has been completed on Linux through WSL2.
+The allocator correctness suite has passed on Windows and Linux through WSL2. The benchmarking infrastructure has also been tested under WSL2. AddressSanitizer and UndefinedBehaviorSanitizer verification has been completed on Linux through WSL2.
 
 Sanitizer availability depends on the compiler and platform. Standard sanitizers do not automatically track the boundaries and lifetimes of individual allocations within custom virtual memory regions.
 
@@ -558,21 +581,126 @@ Concurrent access to the same allocator instance requires external synchronizati
 
 Independent allocator instances maintain separate allocation state.
 
-## Benchmarks
+## Benchmarking
 
-Performance benchmarking is planned.
+The project includes a configurable C benchmarking framework and a Python analysis pipeline. The framework is independent of individual allocator implementations, allowing new workloads to reuse the same timing, lifecycle, and statistical infrastructure.
 
-The evaluation will investigate:
+### Benchmark architecture
 
-- Allocation and deallocation throughput.
-- Sequential and randomized allocation workloads.
-- Fixed-size and variable-size allocation patterns.
-- Fragmentation and memory utilization.
-- Cold and warm allocation behavior.
-- Virtual memory commitment overhead.
-- Comparison against the standard C allocation functions.
+```text
+Allocator workloads
+        |
+        v
+C benchmark runner -> timing and descriptive statistics
+        |
+        v
+collect.py -> timestamped CSV datasets
+        |
+        v
+analyze.py -> validated data -> PNG and SVG figures
+```
 
-No performance superiority over existing general-purpose allocators is currently claimed.
+Each experiment defines a preparation callback, a timed workload, a cleanup callback, and an operation count. Preparation and cleanup are excluded from measured durations. Warmup iterations precede repeated measurements; the median batch duration is normalized by the number of timed operations to obtain ns/op and operations per second.
+
+The timer uses `QueryPerformanceCounter` on Windows and `clock_gettime(CLOCK_MONOTONIC)` on Unix-like systems. The runner reports minimum, maximum, mean, median, and population standard deviation. The analysis script also computes the coefficient of variation to assess repeatability between batches, not individual allocation latencies.
+
+### Running benchmarks
+
+Build the benchmark executable without running it:
+
+```sh
+make bench-build
+```
+
+Run the currently implemented suites with their default configuration:
+
+```sh
+make bench
+```
+
+Run a specific configuration (append `.exe` to the executable name on Windows):
+
+```sh
+./build/benchmark --allocator arena --bytes 64 --count 100000 --reserve 1073741824 --commit 65536 --warmups 5 --measurements 30
+```
+
+Use `./build/benchmark --help` for available arguments. Reservation and commitment sizes are expressed in bytes. Arena and malloc suites are currently implemented; stack, pool, free-list, and buddy suites are pending.
+
+### Automated collection and analysis
+
+The Python tooling requires Matplotlib, NumPy, and pandas. These dependencies are separate from the C library.
+
+From the repository root, using an activated Python virtual environment:
+
+```sh
+python -m pip install -r requirements.txt
+python benchmarks/collect.py
+```
+
+The collection script builds the executable, prompts for benchmark parameters, runs the selected suites, and exports their results to `benchmarks/results/data/`.
+
+Analyze a generated dataset:
+
+```sh
+python benchmarks/analyze.py --filename benchmarks/results/data/results_20261217_211933.csv
+```
+
+Replace the example filename with the generated CSV. The analysis script validates the dataset structure and configuration, then saves applicable figures in PNG and SVG formats under `benchmarks/results/figures/<csv-stem>/`. The shared `benchmark.mplstyle` defines the visualization style. Generated results are excluded from version control.
+
+### Current workloads
+
+| Workload | Arena | System allocator |
+|---|---|---|
+| Sequential allocation | Cold, warm, pretouched | Standard, after reuse |
+| Zero-initialized allocation | Cold, warm, pretouched | `calloc`, standard and after reuse |
+| Allocation and page touching | Cold, warm, pretouched | Standard, after reuse |
+| Bulk reclamation | One clear | Individual frees |
+| Creation and destruction | Measured separately | Not applicable |
+
+Cold arena measurements begin with a newly created arena. Warm measurements populate and clear the arena before timing, retaining accessible memory. Pretouched measurements additionally write to the relevant payload pages before clearing. Standard malloc measurements do not guarantee a fresh process heap; reuse measurements populate and free allocations before timing.
+
+## Preliminary performance results
+
+The following results are from a WSL2 run with 64-byte allocations, 100,000 allocations per batch, and 30 measured iterations. They characterize these specific workloads, not universal allocator performance.
+
+### Sequential allocation
+
+| Allocator | Preparation | Median ns/op |
+|---|---|---:|
+| Arena | Cold | 3.77 |
+| Arena | Warm | 3.39 |
+| Arena | Pretouched | 2.95 |
+| Malloc | Standard | 25.38 |
+| Malloc | After reuse | 4.09 |
+
+Cold arena allocation achieved approximately 6.73× the throughput of standard malloc in this run. Against reused malloc, warm arena allocation achieved approximately 1.21× and pretouched allocation approximately 1.39×.
+
+![Sequential allocation performance](docs/figures/allocation_latency.svg)
+
+### Impact of memory preparation
+
+Pretouching reduced arena zeroing and page-touching workloads from roughly 15–16 ns/op in the warm state to approximately 6 ns/op. Sequential allocation changed much less. This is consistent with demand paging and first-access costs, although page-fault counters have not yet been collected to establish causation.
+
+![Impact of memory preparation](docs/figures/memory_states.svg)
+
+### Relative speedup
+
+Speedup is calculated as system allocator latency divided by custom allocator latency. Cold arena results use standard malloc as the baseline; warm and pretouched results use malloc after reuse. Values above 1 indicate faster performance for the custom allocator.
+
+The arena does not outperform malloc in every workload: reused malloc remains faster for page touching and warm zero-initialized allocation in this dataset. Pretouched zeroing approaches parity.
+
+![Relative speedup against malloc](docs/figures/speedup.svg)
+
+### Measurement limitations
+
+- Preparation states are comparison conventions, not identical physical memory or cache conditions.
+- The malloc workload stores returned pointers for individual reclamation, whereas arena allocation does not require a pointer array.
+- `calloc` may exploit operating system zero-page behavior, unlike explicit arena zeroing.
+- Bulk reclamation compares different reclamation mechanisms and does not imply equivalent memory retention. Arena clear retains accessible memory.
+- Single-operation arena reclamation, creation, and destruction measurements require further batching to reduce timer overhead and noise. Precise reclamation speedup claims are deferred.
+- Results are preliminary WSL2 measurements, not native Linux or Windows performance verification.
+
+Future evaluation will include randomized allocation traces, fragmentation and memory utilization, cross-run parameter sweeps, and concurrent workloads.
 
 ## Roadmap
 
@@ -593,8 +721,14 @@ No performance superiority over existing general-purpose allocators is currently
 - [x] Public API documentation
 - [ ] macOS compatibility verification
 - [ ] Automated cross-platform testing
-- [ ] Performance benchmarks
-- [ ] Benchmark-driven optimization
+- [x] Configurable benchmark runner and statistical analysis
+- [x] Arena and malloc benchmark suites
+- [x] Automated CSV collection, validation, and visualization
+- [ ] Stack, pool, free-list, and buddy benchmark suites
+- [ ] Batched reclamation and lifecycle measurements
+- [ ] Cross-run analysis and parameter sweeps
+- [ ] Fragmentation measurement and benchmark-driven optimization
+- [ ] Thread-safe allocator variants and concurrent benchmarks
 
 ## Project Goals
 

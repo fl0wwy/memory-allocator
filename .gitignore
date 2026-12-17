@@ -22,8 +22,10 @@ dist/
 .DS_Store
 Thumbs.db
 
-#env
+# Python virtual environments
 .env
+.venv/
+venv/
 
 # Generated benchmark results
 benchmarks/results/data/
@@ -31,4 +33,4 @@ benchmarks/results/figures/
 
 # Python cache
 __pycache__/
-*.pyc
+*.py[cod]
